@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrewBuddy AI Assistant</title>
+  <style>
+    :root {
+      --ink: #14242b;
+      --muted: #5b6b72;
+      --page: #eef3f5;
+      --panel: #ffffff;
+      --accent: #0e7c7b;
+      --accent-dark: #0a5c5b;
+      --bot-bubble: #e6eef0;
+      --border: #d3dde1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.5;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 64px 24px; }
+    h1 { font-size: 2rem; margin: 0 0 12px; }
+    p { color: var(--muted); max-width: 60ch; }
+    code { background: #dbe5e8; padding: 2px 6px; border-radius: 4px; }
+
+    /* ---- chat widget ---- */
+    #chat-toggle {
+      position: fixed; right: 20px; bottom: 20px;
+      background: var(--accent); color: #fff; border: 0;
+      padding: 14px 20px; border-radius: 999px;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    #chat-toggle:hover { background: var(--accent-dark); }
+    #chat-panel {
+      position: fixed; right: 20px; bottom: 80px;
+      width: min(380px, calc(100vw - 40px)); height: min(520px, calc(100vh - 120px));
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      display: none; flex-direction: column; overflow: hidden;
+      box-shadow: 0 12px 32px rgba(20, 36, 43, 0.18);
+    }
+    #chat-panel.open { display: flex; }
+    #chat-header { background: var(--ink); color: #fff; padding: 14px 16px; font-weight: 600; }
+    #chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .message { max-width: 85%; padding: 9px 12px; border-radius: 12px; white-space: pre-wrap; font-size: 0.95rem; }
+    .message.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .message.bot { align-self: flex-start; background: var(--bot-bubble); }
+    .message.refused { border-left: 3px solid #b4572f; }
+    .sources { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    #chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+    #chat-input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
+    #chat-send { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+    #chat-send:disabled { opacity: 0.5; cursor: wait; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #f2b84b; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BrewBuddy</h1>
+    <p>Coffee gear for people who like their pour-over slow. This page is a demo store:
+       open the chat in the corner and ask about prices, shipping, returns or warranty.</p>
+    <p>Try: <code>How much is the kettle?</code> or <code>Can I return opened beans?</code></p>
+  </main>
+
+  <button id="chat-toggle" aria-expanded="false" aria-controls="chat-panel">Ask BrewBuddy</button>
+
+  <section id="chat-panel" aria-label="BrewBuddy assistant">
+    <div id="chat-header">BrewBuddy assistant</div>
+    <div id="chat-messages" aria-live="polite"></div>
+    <form id="chat-form">
+      <input id="chat-input" type="text" placeholder="Ask about a product..." maxlength="300" autocomplete="off" required>
+      <button id="chat-send" type="submit">Send</button>
+    </form>
+  </section>
+
+  <script>
+    // If this widget is hosted on a DIFFERENT site than the API (e.g. GitHub Pages),
+    // set window.ASSISTANT_API_URL = "https://your-app.onrender.com" before this script.
+    const API_URL = window.ASSISTANT_API_URL || "";
+
+    const toggleButton = document.getElementById("chat-toggle");
+    const chatPanel = document.getElementById("chat-panel");
+    const messageList = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+    const sendButton = document.getElementById("chat-send");
+
+    function addMessage(text, who, extraClass, sources) {
+      const bubble = document.createElement("div");
+      bubble.className = "message " + who + (extraClass ? " " + extraClass : "");
+      bubble.textContent = text;   // textContent (not innerHTML) keeps this safe from HTML injection
+      if (sources && sources.length) {
+        const sourceLine = document.createElement("div");
+        sourceLine.className = "sources";
+        sourceLine.textContent = "Sources: " + sources.join(", ");
+        bubble.appendChild(sourceLine);
+      }
+      messageList.appendChild(bubble);
+      messageList.scrollTop = messageList.scrollHeight;
+      return bubble;
+    }
+
+    toggleButton.addEventListener("click", () => {
+      const isOpen = chatPanel.classList.toggle("open");
+      toggleButton.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) {
+        if (messageList.children.length === 0) {
+          addMessage("Hi! Ask me about BrewBuddy products, shipping, returns or warranty.", "bot");
+        }
+        chatInput.focus();
+      }
+    });
+
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = chatInput.value.trim();
+      if (!question) return;
+
+      addMessage(question, "user");
+      chatInput.value = "";
+      sendButton.disabled = true;
+      const thinkingBubble = addMessage("Thinking...", "bot");
+
+      try {
+        const response = await fetch(API_URL + "/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: question }),
+        });
+        if (!response.ok) throw new Error("Server returned " + response.status);
+        const data = await response.json();
+        thinkingBubble.remove();
+        addMessage(data.answer, "bot", data.refused ? "refused" : "", data.sources);
+      } catch (error) {
+        thinkingBubble.remove();
+        addMessage("Could not reach the assistant. Is the server running?", "bot", "refused");
+      } finally {
+        sendButton.disabled = false;
+        chatInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>

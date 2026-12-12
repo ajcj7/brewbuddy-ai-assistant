@@ -1,0 +1,15 @@
+services:
+  assistant:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # These are read from your shell or from a local .env file.
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+      - RETRIEVER_MODE=${RETRIEVER_MODE:-vector}
+    volumes:
+      - chroma_data:/code/chroma_db   # keeps the vector database between restarts
+
+volumes:
+  chroma_data:

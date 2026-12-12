@@ -1,0 +1,12 @@
+[
+  {"id": "kettle-price", "text": "The BrewBuddy Pour-Over Kettle costs Rs 2,499. It is a 1 litre stainless steel gooseneck kettle with a built-in thermometer and a 2 year warranty."},
+  {"id": "grinder-price", "text": "The BrewBuddy Hand Grinder costs Rs 3,299. It has 40 clicks of grind adjustment, steel burrs, and grinds 25 grams of beans in about 60 seconds."},
+  {"id": "french-press", "text": "The BrewBuddy French Press costs Rs 1,799. It holds 600 ml, has a double-wall glass body, and the plunger filter is dishwasher safe."},
+  {"id": "aeropress-bundle", "text": "The Travel Brew Bundle costs Rs 4,999. It includes the BrewBuddy Hand Grinder, a portable AeroPress-style brewer, 100 paper filters and a carry pouch."},
+  {"id": "beans-arabica", "text": "BrewBuddy Chikmagalur Arabica beans cost Rs 650 for 250 grams. They are medium roast with notes of chocolate and orange. Beans are roasted fresh every Monday."},
+  {"id": "shipping", "text": "Shipping is free on orders above Rs 999 anywhere in India. Orders below that pay Rs 70. Metro cities get delivery in 2 to 3 days, other places in 4 to 7 days. We do not ship outside India."},
+  {"id": "returns", "text": "You can return unused products within 15 days of delivery for a full refund. Coffee beans cannot be returned once opened. Refunds reach your account in 5 to 7 working days."},
+  {"id": "warranty", "text": "Kettles and grinders have a 2 year warranty against manufacturing defects. Glass parts such as the French Press body are covered for 6 months. To claim, email support with your order number."},
+  {"id": "support", "text": "Customer support is available Monday to Saturday, 10 AM to 6 PM IST, by email at support@brewbuddy.example or WhatsApp at +91 90000 00000."},
+  {"id": "brewing-tip", "text": "For pour-over coffee use water at about 94 degrees Celsius and a ratio of 1 gram of coffee to 16 grams of water. For a French Press, grind coarse and steep for 4 minutes."}
+]
